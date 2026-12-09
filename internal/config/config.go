@@ -4,6 +4,8 @@ package config
 import (
 	"github.com/joho/godotenv"
 	"os"
+	"fmt"
+	"strconv"
 	"strings"
 )
 
@@ -12,6 +14,7 @@ type Config struct {
  	ServerPort string
 	ProxyPort string
 	Host string
+	MaxConcurrentRequests int
 }
 
 
@@ -22,11 +25,16 @@ func Load() (Config, error) {
     serverPort := stringFromEnv("SERVER_PORT", "9000")
 	proxyPort := stringFromEnv("PROXY_PORT", "8080")
 	host := stringFromEnv("HOST", "localhost")
+	maxConcurrentRequests, err := intFromEnv("MAX_CONCURRENT_REQUESTS", 10)
+	if err != nil {
+		return Config{}, fmt.Errorf("failed to parse MAX_CONCURRENT_REQUESTS: %w", err)
+	}
 
 	return Config{
 		ServerPort: serverPort,
 		ProxyPort: proxyPort,
 		Host: host,
+		MaxConcurrentRequests: maxConcurrentRequests,
 	}, nil
 }
 
@@ -37,4 +45,18 @@ func stringFromEnv(key string, fallback string) string {
 	}
 
 	return value
+}
+
+func intFromEnv(key string, fallback int) (int, error) {
+    value := strings.TrimSpace(os.Getenv(key))
+    if value == "" {
+        return fallback, nil
+    }
+
+    parsed, err := strconv.Atoi(value)
+    if err != nil {
+        return 0, fmt.Errorf("parse %s: %w", key, err)
+    }
+
+    return parsed, nil
 }
