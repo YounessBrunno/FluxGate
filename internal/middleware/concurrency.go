@@ -11,7 +11,9 @@ func ConcurrencyMiddleware(semaphore *shaping.Semaphore, next http.Handler) http
    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
      
      if err := semaphore.Acquire(r.Context()); err != nil {
-	   http.Error(w, "Too many concurrent requests", http.StatusTooManyRequests)
+	   http.Error(w, "Request cancelled while waiting for capacity",
+	   http.StatusServiceUnavailable)
+
 	   return
 	 }
 	 
