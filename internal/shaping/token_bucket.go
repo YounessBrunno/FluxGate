@@ -3,15 +3,14 @@ package shaping
 import "time"
 
 type TokenBucket struct {
-	bucket chan int
+	bucket chan struct{}
 	bucketCapacity int
 	refillRate     int
 }
 
-
 func NewTokenBucket(bucketCapacity int, refillRate int) (*TokenBucket, error) {
 	return &TokenBucket{
-		bucket:          make(chan int, bucketCapacity),
+		bucket:          make(chan struct{}, bucketCapacity),
 		bucketCapacity: bucketCapacity,
 		refillRate:     refillRate,
 	}, nil
@@ -19,7 +18,7 @@ func NewTokenBucket(bucketCapacity int, refillRate int) (*TokenBucket, error) {
 
 func (tb *TokenBucket) Allow() bool {
 	if tb.bucketCapacity > 0 {
-		tb.bucketCapacity--
+		<- tb.bucket
 		return true
 	}
 	return false
@@ -30,9 +29,18 @@ func (tb *TokenBucket) Reject() bool {
 }
 
 func (tb *TokenBucket) Refill() {
-	time.NewTicker(time.Second)
+	ticker := time.NewTicker(1 * time.Second)
+	
+	defer ticker.Stop()
 
-	if tb.bucketCapacity < tb.refillRate {
-		tb.bucketCapacity++
+	for range ticker.C {
+		for i := 0; i < tb.refillRate; i++ {
+			select {
+			case tb.bucket <- struct{}{}:
+
+			default:
+				// Bucket is full, stop refilling
+			}
+		}
 	}
 }

@@ -35,6 +35,7 @@ func main() {
 		log.Fatal("Failed to create semaphore:", err)
 	}
 
+
     // Create a new proxy instance	
 	p, err := proxy.NewProxy(target)
 	if err != nil {
@@ -42,18 +43,17 @@ func main() {
 	}
 	log.Printf("Proxy listening on %s", ":" + cfg.ProxyPort)
 
-
-    // Wrap the proxy with the concurrency middleware & request logger middleware
+	
 	handler := middleware.RequestLogger(
-       middleware.ConcurrencyMiddleware(semaphore, 
-	   middleware.NewTokenBucketMiddleware(tokenBucket, p)),
+		middleware.NewTokenBucketMiddleware(tokenBucket,
+			middleware.ConcurrencyMiddleware(semaphore, p)),
     )
 
 	server := &http.Server{
 		Addr:    ":" + cfg.ProxyPort,
 		Handler: handler,
 		ReadHeaderTimeout: 5 * time.Second,
-        ReadTimeout:       10 * time.Second,
+		ReadTimeout:       10 * time.Second,
         WriteTimeout:      15 * time.Second,
         IdleTimeout:       60 * time.Second,
 	}
