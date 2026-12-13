@@ -15,6 +15,8 @@ type Config struct {
 	ProxyPort string
 	Host string
 	MaxConcurrentRequests int
+	RefillRate int
+	MaxTokens int
 }
 
 
@@ -30,11 +32,23 @@ func Load() (Config, error) {
 		return Config{}, fmt.Errorf("failed to parse MAX_CONCURRENT_REQUESTS: %w", err)
 	}
 
+	refillRate, err := intFromEnv("REFILL_RATE", 2)
+	if err != nil {
+		return Config{}, fmt.Errorf("failed to parse REFILL_RATE: %w", err)
+	}
+
+	maxTokens, err := intFromEnv("MAX_TOKENS", 10)
+	if err != nil {
+		return Config{}, fmt.Errorf("failed to parse MAX_TOKENS: %w", err)
+	}
+
 	return Config{
 		ServerPort: serverPort,
 		ProxyPort: proxyPort,
 		Host: host,
 		MaxConcurrentRequests: maxConcurrentRequests,
+		RefillRate: refillRate,
+		MaxTokens: maxTokens,
 	}, nil
 }
 

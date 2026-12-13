@@ -23,7 +23,12 @@ func main() {
 		log.Fatal("Failed to parse target URL:", err)
 	}
 
-	
+	// Create a new token bucket
+	tokenBucket, err := shaping.NewTokenBucket(cfg.MaxTokens, cfg.RefillRate)
+	if err != nil {
+		log.Fatal("Failed to create token bucket:", err)
+	}
+
 	// Create a semaphore for concurrency control
 	semaphore, err := shaping.NewSemaphore(cfg.MaxConcurrentRequests)
 	if err != nil {
@@ -40,7 +45,8 @@ func main() {
 
     // Wrap the proxy with the concurrency middleware & request logger middleware
 	handler := middleware.RequestLogger(
-       middleware.ConcurrencyMiddleware(semaphore, p),
+       middleware.ConcurrencyMiddleware(semaphore, 
+	   middleware.NewTokenBucketMiddleware(tokenBucket, p)),
     )
 
 	server := &http.Server{

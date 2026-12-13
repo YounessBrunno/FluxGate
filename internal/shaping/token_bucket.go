@@ -1,28 +1,38 @@
 package shaping
 
+import "time"
 
 type TokenBucket struct {
-	tokens         int
+	bucket chan int
+	bucketCapacity int
 	refillRate     int
 }
 
 
-func NewTokenBucket(maxTokens int, refillRate int) *TokenBucket {
+func NewTokenBucket(bucketCapacity int, refillRate int) (*TokenBucket, error) {
 	return &TokenBucket{
-		tokens: maxTokens,
-		refillRate: refillRate,
-	}
+		bucket:          make(chan int, bucketCapacity),
+		bucketCapacity: bucketCapacity,
+		refillRate:     refillRate,
+	}, nil
 }
 
 func (tb *TokenBucket) Allow() bool {
-	if tb.tokens > 0 {
-		tb.tokens--
+	if tb.bucketCapacity > 0 {
+		tb.bucketCapacity--
 		return true
 	}
 	return false
 }
 
 func (tb *TokenBucket) Reject() bool {
-	return tb.tokens <= 0
+	return tb.bucketCapacity <= 0
 }
 
+func (tb *TokenBucket) Refill() {
+	time.NewTicker(time.Second)
+
+	if tb.bucketCapacity < tb.refillRate {
+		tb.bucketCapacity++
+	}
+}
