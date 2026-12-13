@@ -28,7 +28,7 @@ func main() {
 	})
 
 	mux.HandleFunc("/slow", func(w http.ResponseWriter, r *http.Request) {
-		time.Sleep(3 * time.Second)
+		time.Sleep(1 * time.Second)
 		fmt.Fprintf(w, "This is a slow endpoint!")
 	})
     
