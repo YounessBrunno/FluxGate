@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"time"
 	"net/url"
+	"context"
     "github.com/YounessBrunno/FluxGate/internal/config"
 	"github.com/YounessBrunno/FluxGate/internal/proxy"
 	"github.com/YounessBrunno/FluxGate/internal/middleware"
@@ -28,6 +29,8 @@ func main() {
 	if err != nil {
 		log.Fatal("Failed to create token bucket:", err)
 	}
+
+	go tokenBucket.Refill(context.Background());
 
 	// Create a semaphore for concurrency control
 	semaphore, err := shaping.NewSemaphore(cfg.MaxConcurrentRequests)

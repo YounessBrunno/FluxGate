@@ -12,7 +12,10 @@ import (
 func NewTokenBucketMiddleware(tokenBucket *shaping.TokenBucket, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 
-        tokenBucket.Allow();
+        if !tokenBucket.Allow() {
+            http.Error(w, "Rate limit exceeded", http.StatusTooManyRequests)
+            return
+        }
 
 		next.ServeHTTP(w, r)
 	})
