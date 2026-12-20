@@ -17,6 +17,7 @@ type Config struct {
 	MaxConcurrentRequests int
 	RefillRate int
 	MaxTokens int
+	QueueCapacity int
 }
 
 
@@ -42,6 +43,11 @@ func Load() (Config, error) {
 		return Config{}, fmt.Errorf("failed to parse MAX_TOKENS: %w", err)
 	}
 
+	queueCapacity, err := intFromEnv("QUEUE_CAPACITY", 100)
+	if err != nil {
+		return Config{}, fmt.Errorf("failed to parse QUEUE_CAPACITY: %w", err)
+	}
+
 	return Config{
 		ServerPort: serverPort,
 		ProxyPort: proxyPort,
@@ -49,6 +55,7 @@ func Load() (Config, error) {
 		MaxConcurrentRequests: maxConcurrentRequests,
 		RefillRate: refillRate,
 		MaxTokens: maxTokens,
+		QueueCapacity: queueCapacity,
 	}, nil
 }
 

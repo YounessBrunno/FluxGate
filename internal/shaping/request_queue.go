@@ -1,16 +1,29 @@
 package shaping
 
-import "net/http"
+import (
+	"context"
+	"net/http"
+)
 
 
 type RequestQueue struct {
-	queue []*http.Request
+	queue chan *http.Request
+	capacity int
 }
 
 
-func NewRequestQueue() *RequestQueue {
+func NewRequestQueue(capacity int) *RequestQueue {
 	return &RequestQueue{
-		queue: make([]*http.Request, 5),
+		queue: make(chan *http.Request, capacity),
+		capacity: capacity,
 	}
 }
 
+
+func (rq *RequestQueue) Enqueue(req *http.Request, ctx context.Context) {
+	rq.queue <- req
+}
+
+func (rq *RequestQueue) Dequeue(ctx context.Context) *http.Request {
+	return <-rq.queue
+}
