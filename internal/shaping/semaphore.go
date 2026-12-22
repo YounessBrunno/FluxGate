@@ -16,7 +16,6 @@ func NewSemaphore(limit int) (*Semaphore, error) {
 		return nil, ErrInvalidLimit
 	}
 
-
 	return &Semaphore{
 		permits: make(chan struct{}, limit),
 	}, nil
@@ -33,6 +32,11 @@ func (s *Semaphore) Acquire(ctx context.Context) error {
 }
 
 func (s *Semaphore) Release() {
-	
-	<-s.permits	
+
+	<-s.permits
+}
+
+
+func (s *Semaphore) Limit() int {
+	return cap(s.permits)
 }
